@@ -13,19 +13,16 @@ local TeleportService = game:GetService("TeleportService")
 local PlaceId = game.PlaceId
 print("Legality has been executed - @9pill")
 
--- ===== Persistent Settings =====
 local GUISettings = {
     ToggleKey = Enum.KeyCode.RightShift
 }
 
--- ===== ScreenGui =====
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "Legality"
 ScreenGui.Parent = game:GetService("CoreGui")
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
--- ===== Main Frame =====
 local MainFrame = Instance.new("Frame")
 MainFrame.Parent = ScreenGui
 MainFrame.Size = UDim2.new(0, 360, 0, 260)
@@ -37,7 +34,6 @@ local MainCorner = Instance.new("UICorner")
 MainCorner.CornerRadius = UDim.new(0,15)
 MainCorner.Parent = MainFrame
 
--- ===== Close Button =====
 local CloseButton = Instance.new("TextButton")
 CloseButton.Parent = MainFrame
 CloseButton.Size = UDim2.new(0,28,0,28)
@@ -53,18 +49,16 @@ CloseCorner.CornerRadius = UDim.new(0,6)
 CloseCorner.Parent = CloseButton
 CloseButton.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
 
--- ===== Title =====
 local TitleLabel = Instance.new("TextLabel")
 TitleLabel.Parent = MainFrame
 TitleLabel.Size = UDim2.new(1,0,0,36)
 TitleLabel.Position = UDim2.new(0,0,0,0)
 TitleLabel.BackgroundTransparency = 1
-TitleLabel.Text = "Legality GUI v16"
+TitleLabel.Text = "Legality"
 TitleLabel.Font = Enum.Font.GothamBold
 TitleLabel.TextColor3 = Color3.fromRGB(200,200,200)
 TitleLabel.TextSize = 20
 
--- ===== Tabs =====
 local navNames = {"Main","Stats"}
 local NavButtons = {}
 local ContentFrames = {}
@@ -108,7 +102,6 @@ for name, btn in pairs(NavButtons) do
     end)
 end
 
--- ===== Utility: iPhone-style toggle =====
 local function CreateToggle(parent,pos,width)
     local frame = Instance.new("Frame")
     frame.Parent = parent
@@ -132,7 +125,6 @@ local function CreateToggle(parent,pos,width)
     return frame,circle
 end
 
--- ===== MAIN TAB =====
 local MainTab = ContentFrames["Main"]
 
 -- Silent Aim Toggle
@@ -178,7 +170,6 @@ SilentToggle.InputBegan:Connect(function(input)
     end
 end)
 
--- Server Hop Button (rectangle + confirmation)
 local ServerHopButton = Instance.new("TextButton")
 ServerHopButton.Parent = MainTab
 ServerHopButton.Size = UDim2.new(0.6,0,0.08,0)
@@ -214,7 +205,6 @@ ServerHopButton.MouseButton1Click:Connect(function()
     end
 end)
 
--- ===== STATS TAB =====
 local StatsTab = ContentFrames["Stats"]
 local statNames = {"Ping","FPS","Players"}
 local statLabels = {}
@@ -232,7 +222,6 @@ for i,name in ipairs(statNames) do
     statLabels[name] = label
 end
 
--- Credits at bottom
 local CreditsLabel = Instance.new("TextLabel")
 CreditsLabel.Parent = StatsTab
 CreditsLabel.Size = UDim2.new(0.9,0,0,24)
@@ -244,7 +233,6 @@ CreditsLabel.TextSize = 14
 CreditsLabel.Text = "@9pill on Discord"
 CreditsLabel.TextScaled = true
 
--- ===== Stats Update =====
 local lastFrame = tick()
 RunService.RenderStepped:Connect(function()
     statLabels["Ping"].Text = "Ping: "..math.floor(LocalPlayer:GetNetworkPing()*1000).."ms"
@@ -254,7 +242,6 @@ RunService.RenderStepped:Connect(function()
     statLabels["Players"].Text = "Players: "..#Players:GetPlayers()
 end)
 
--- ===== Silent Aim Logic =====
 RunService.Heartbeat:Connect(function()
     if SilentEnabled then
         for _,v in pairs(Players:GetPlayers()) do
@@ -280,7 +267,6 @@ RunService.Heartbeat:Connect(function()
     end
 end)
 
--- ===== Draggable GUI =====
 local dragging = false
 local startPos
 local startFramePos
@@ -302,7 +288,6 @@ UserInputService.InputChanged:Connect(function(input)
     end
 end)
 
--- ===== GUI Toggle Key =====
 UserInputService.InputBegan:Connect(function(input)
     if input.KeyCode == GUISettings.ToggleKey then
         MainFrame.Visible = not MainFrame.Visible
