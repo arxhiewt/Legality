@@ -1,0 +1,310 @@
+--[[
+    This script was made by @9pill on discord
+    Other accounts include: arxhiewt
+    v1.0 Release 
+    ...Legality...
+]]
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TeleportService = game:GetService("TeleportService")
+local PlaceId = game.PlaceId
+print("Legality has been executed - @9pill")
+
+-- ===== Persistent Settings =====
+local GUISettings = {
+    ToggleKey = Enum.KeyCode.RightShift
+}
+
+-- ===== ScreenGui =====
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Legality"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- ===== Main Frame =====
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 360, 0, 260)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -130)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+MainFrame.BorderSizePixel = 0
+MainFrame.AnchorPoint = Vector2.new(0.5,0.5)
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0,15)
+MainCorner.Parent = MainFrame
+
+-- ===== Close Button =====
+local CloseButton = Instance.new("TextButton")
+CloseButton.Parent = MainFrame
+CloseButton.Size = UDim2.new(0,28,0,28)
+CloseButton.Position = UDim2.new(1,-32,0,4)
+CloseButton.BackgroundColor3 = Color3.fromRGB(180,30,30)
+CloseButton.Text = "X"
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.TextColor3 = Color3.fromRGB(255,255,255)
+CloseButton.TextSize = 18
+CloseButton.BorderSizePixel = 0
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0,6)
+CloseCorner.Parent = CloseButton
+CloseButton.MouseButton1Click:Connect(function() MainFrame.Visible = false end)
+
+-- ===== Title =====
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Parent = MainFrame
+TitleLabel.Size = UDim2.new(1,0,0,36)
+TitleLabel.Position = UDim2.new(0,0,0,0)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "Legality GUI v16"
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextColor3 = Color3.fromRGB(200,200,200)
+TitleLabel.TextSize = 20
+
+-- ===== Tabs =====
+local navNames = {"Main","Stats"}
+local NavButtons = {}
+local ContentFrames = {}
+local navTop = 38
+local navHeight = 30
+local navSpacing = 6
+local navWidth = (MainFrame.Size.X.Offset - (navSpacing*(#navNames+1))) / #navNames
+
+for i, name in ipairs(navNames) do
+    local button = Instance.new("TextButton")
+    button.Parent = MainFrame
+    button.Size = UDim2.new(0, navWidth, 0, navHeight)
+    button.Position = UDim2.new(0, navSpacing*i + navWidth*(i-1), 0, navTop)
+    button.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    button.Text = name
+    button.Font = Enum.Font.Gotham
+    button.TextColor3 = Color3.fromRGB(180,180,180)
+    button.TextSize = 16
+    local btnCorner = Instance.new("UICorner")
+    btnCorner.CornerRadius = UDim.new(0,6)
+    btnCorner.Parent = button
+    NavButtons[name] = button
+
+    local frame = Instance.new("Frame")
+    frame.Parent = MainFrame
+    frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    frame.Position = UDim2.new(0.03,0,0, navTop+navHeight+4)
+    frame.Size = UDim2.new(0.94,0,0.82,0)
+    frame.Visible = false
+    local frameCorner = Instance.new("UICorner")
+    frameCorner.CornerRadius = UDim.new(0,12)
+    frameCorner.Parent = frame
+    ContentFrames[name] = frame
+end
+
+ContentFrames["Main"].Visible = true
+for name, btn in pairs(NavButtons) do
+    btn.MouseButton1Click:Connect(function()
+        for _, f in pairs(ContentFrames) do f.Visible = false end
+        ContentFrames[name].Visible = true
+    end)
+end
+
+-- ===== Utility: iPhone-style toggle =====
+local function CreateToggle(parent,pos,width)
+    local frame = Instance.new("Frame")
+    frame.Parent = parent
+    frame.Size = UDim2.new(0,width or 70,0,28)
+    frame.Position = pos
+    frame.BackgroundColor3 = Color3.fromRGB(180,0,0)
+    frame.BorderSizePixel = 0
+    frame.ClipsDescendants = true
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0,14)
+    corner.Parent = frame
+
+    local circle = Instance.new("Frame")
+    circle.Parent = frame
+    circle.Size = UDim2.new(0,24,0,24)
+    circle.Position = UDim2.new(0,2,0,2)
+    circle.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    local circCorner = Instance.new("UICorner")
+    circCorner.CornerRadius = UDim.new(1,0)
+    circCorner.Parent = circle
+    return frame,circle
+end
+
+-- ===== MAIN TAB =====
+local MainTab = ContentFrames["Main"]
+
+-- Silent Aim Toggle
+local SilentLabel = Instance.new("TextLabel")
+SilentLabel.Parent = MainTab
+SilentLabel.Size = UDim2.new(0.65,0,0,32)
+SilentLabel.Position = UDim2.new(0.05,0,0.1,0)
+SilentLabel.BackgroundTransparency = 1
+SilentLabel.Font = Enum.Font.GothamBold
+SilentLabel.TextColor3 = Color3.fromRGB(0,200,150)
+SilentLabel.TextScaled = true
+SilentLabel.Text = "Silent Aim: OFF"
+
+local SilentToggle, SilentCircle = CreateToggle(MainTab, UDim2.new(0.72,0,0.1,0),80)
+local SilentEnabled = false
+local HitboxSize = 13
+local OriginalParts = {}
+
+SilentToggle.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        SilentEnabled = not SilentEnabled
+        SilentLabel.Text = "Silent Aim: "..(SilentEnabled and "ON" or "OFF")
+        if SilentEnabled then
+            SilentToggle.BackgroundColor3 = Color3.fromRGB(0,200,150)
+            SilentCircle:TweenPosition(UDim2.new(1,-26,0,2),"Out","Quad",0.2,true)
+        else
+            SilentToggle.BackgroundColor3 = Color3.fromRGB(180,0,0)
+            SilentCircle:TweenPosition(UDim2.new(0,2,0,2),"Out","Quad",0.2,true)
+            for character, parts in pairs(OriginalParts) do
+                if character and character.Parent then
+                    for partName, info in pairs(parts) do
+                        local part = character:FindFirstChild(partName)
+                        if part then
+                            part.Size = info.Size
+                            part.Transparency = info.Transparency
+                            part.CanCollide = info.CanCollide
+                        end
+                    end
+                end
+            end
+            OriginalParts = {}
+        end
+    end
+end)
+
+-- Server Hop Button (rectangle + confirmation)
+local ServerHopButton = Instance.new("TextButton")
+ServerHopButton.Parent = MainTab
+ServerHopButton.Size = UDim2.new(0.6,0,0.08,0)
+ServerHopButton.Position = UDim2.new(0.2,0,0.3,0)
+ServerHopButton.BackgroundColor3 = Color3.fromRGB(0,120,180)
+ServerHopButton.Text = "Server Hop"
+ServerHopButton.Font = Enum.Font.Gotham
+ServerHopButton.TextColor3 = Color3.fromRGB(255,255,255)
+ServerHopButton.TextSize = 16
+local ServerHopCorner = Instance.new("UICorner")
+ServerHopCorner.CornerRadius = UDim.new(0,6)
+ServerHopButton.TextScaled = true
+
+local confirm = false
+local ConfirmLabel = Instance.new("TextLabel")
+ConfirmLabel.Parent = MainTab
+ConfirmLabel.Size = UDim2.new(0.8,0,0.1,0)
+ConfirmLabel.Position = UDim2.new(0.1,0,0.42,0)
+ConfirmLabel.BackgroundTransparency = 1
+ConfirmLabel.Font = Enum.Font.Gotham
+ConfirmLabel.TextColor3 = Color3.fromRGB(255,100,100)
+ConfirmLabel.TextSize = 16
+ConfirmLabel.Text = ""
+ConfirmLabel.TextScaled = true
+
+ServerHopButton.MouseButton1Click:Connect(function()
+    if not confirm then
+        ConfirmLabel.Text = "Click again to confirm server hop!"
+        confirm = true
+    else
+        ConfirmLabel.Text = "Server hopping..."
+        TeleportService:Teleport(PlaceId, LocalPlayer)
+    end
+end)
+
+-- ===== STATS TAB =====
+local StatsTab = ContentFrames["Stats"]
+local statNames = {"Ping","FPS","Players"}
+local statLabels = {}
+for i,name in ipairs(statNames) do
+    local label = Instance.new("TextLabel")
+    label.Parent = StatsTab
+    label.Size = UDim2.new(0.9,0,0,28)
+    label.Position = UDim2.new(0.05,0,0.05 + (i-1)*0.18,0)
+    label.BackgroundTransparency = 1
+    label.Font = Enum.Font.Gotham
+    label.TextColor3 = Color3.fromRGB(0,200,255)
+    label.TextSize = 16
+    label.Text = name..": 0"
+    label.TextScaled = true
+    statLabels[name] = label
+end
+
+-- Credits at bottom
+local CreditsLabel = Instance.new("TextLabel")
+CreditsLabel.Parent = StatsTab
+CreditsLabel.Size = UDim2.new(0.9,0,0,24)
+CreditsLabel.Position = UDim2.new(0.05,0,0.7,0)
+CreditsLabel.BackgroundTransparency = 1
+CreditsLabel.Font = Enum.Font.Gotham
+CreditsLabel.TextColor3 = Color3.fromRGB(180,180,180)
+CreditsLabel.TextSize = 14
+CreditsLabel.Text = "@9pill on Discord"
+CreditsLabel.TextScaled = true
+
+-- ===== Stats Update =====
+local lastFrame = tick()
+RunService.RenderStepped:Connect(function()
+    statLabels["Ping"].Text = "Ping: "..math.floor(LocalPlayer:GetNetworkPing()*1000).."ms"
+    local currentTime = tick()
+    statLabels["FPS"].Text = "FPS: "..math.floor(1/(currentTime - lastFrame))
+    lastFrame = currentTime
+    statLabels["Players"].Text = "Players: "..#Players:GetPlayers()
+end)
+
+-- ===== Silent Aim Logic =====
+RunService.Heartbeat:Connect(function()
+    if SilentEnabled then
+        for _,v in pairs(Players:GetPlayers()) do
+            if v ~= LocalPlayer and v.Character then
+                if not OriginalParts[v.Character] then OriginalParts[v.Character] = {} end
+                for _,partName in pairs({"RightUpperLeg","LeftUpperLeg","HeadHB","HumanoidRootPart"}) do
+                    local part = v.Character:FindFirstChild(partName)
+                    if part then
+                        if not OriginalParts[v.Character][partName] then
+                            OriginalParts[v.Character][partName] = {
+                                Size = part.Size,
+                                Transparency = part.Transparency,
+                                CanCollide = part.CanCollide
+                            }
+                        end
+                        part.CanCollide = false
+                        part.Transparency = 10
+                        part.Size = Vector3.new(HitboxSize,HitboxSize,HitboxSize)
+                    end
+                end
+            end
+        end
+    end
+end)
+
+-- ===== Draggable GUI =====
+local dragging = false
+local startPos
+local startFramePos
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        startPos = input.Position
+        startFramePos = MainFrame.Position
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then dragging = false end
+        end)
+    end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - startPos
+        MainFrame.Position = UDim2.new(startFramePos.X.Scale,startFramePos.X.Offset + delta.X,
+                                       startFramePos.Y.Scale,startFramePos.Y.Offset + delta.Y)
+    end
+end)
+
+-- ===== GUI Toggle Key =====
+UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode == GUISettings.ToggleKey then
+        MainFrame.Visible = not MainFrame.Visible
+    end
+end)
